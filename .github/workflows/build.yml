@@ -40,7 +40,7 @@ jobs:
             quay.io/${{ env.IMAGE_NAME }}
           tags: |
             type=ref,event=tag
-            type=ref,event=branch
+            type=ref,event=branch,enable=${{ github.ref == 'refs/heads/dev' }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
@@ -110,7 +110,9 @@ jobs:
           echo "Any container files changed? ${{ steps.changed-files.outputs.any_changed }}"
           echo "Changed files: ${{ steps.changed-files.outputs.all_changed_files }}"
 
-          if [ "${{ steps.changed-files.outputs.any_changed }}" = 'true' ] || [[ $GITHUB_REF == refs/tags/* ]]
+          if [[ "$GITHUB_REF" == refs/tags/* ]] ||
+             { [[ "$GITHUB_REF" == refs/heads/dev ]] &&
+               [ "${{ steps.changed-files.outputs.any_changed }}" = 'true' ]; }
           then
             echo "required=true" >> $GITHUB_OUTPUT
           else
