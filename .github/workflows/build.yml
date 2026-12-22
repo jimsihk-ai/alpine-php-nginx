@@ -31,16 +31,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Check whether tag is on dev
+      - name: Check whether tag is a current PHP release on dev
         id: tag-context
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           git fetch --no-tags origin dev
-          if git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
-            echo "is_dev_tag=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "is_dev_tag=false" >> "$GITHUB_OUTPUT"
-          fi
+          bash .github/scripts/check-latest-tag.sh
 
       - name: Prepare Meta Data
         id: meta
